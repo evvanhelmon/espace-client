@@ -169,6 +169,8 @@ def build(export, blobs, now):
     for c in sorted(contenus.values(), key=lambda c: (c.get("date") or "") + (c.get("heure") or ""), reverse=True):
         if c.get("format") == "story" or c["_eff"] not in ("publie", "programme", "pret"):
             continue
+        if (cal or {}).get("parSemaine") and c["_eff"] != "publie":
+            continue  # calendrier par semaine : pas de date annoncée avant publication
         p = blob_path(blobs, c.get("apercuId"))
         if not p:
             continue
