@@ -185,23 +185,22 @@ def build(export, blobs, now):
                 for t in sorted(taches.values(), key=lambda t: (t.get("echeance") or "9999", t.get("cree", 0)))
                 if t.get("categorie") == "client" and not t.get("fait") and not t.get("prive")]
 
+    # Tous les documents envoyés restent disponibles, du plus récent au plus ancien.
     docs = []
-    if cal:
-        img, pdf = blob_path(blobs, cal.get("imageId")), blob_path(blobs, cal.get("pdfId"))
-        mois_txt = MOIS_FR[int(month[5:7]) - 1].capitalize() + " " + month[:4]
-        titre_pdf = "Avomarks – Calendrier éditorial – " + mois_txt
-        docs.append({"titre": "Calendrier éditorial", "sousTitre": mois_txt,
-                     "pdf": pdf_titled(pdf, titre_pdf) if pdf else None,
-                     "fichier": titre_pdf + ".pdf"})
-
-    for d in sorted(documents.values(), key=lambda d: d.get("mois", ""), reverse=True):
-        if d.get("type") == "calendrier" or d.get("afficheMois") != month:
-            continue
+    def rang(d):
+        m = d.get("mois", "")
+        return (m, 1 if d.get("type") == "calendrier" else 0)
+    for d in sorted(documents.values(), key=rang, reverse=True):
         pdfp = blob_path(blobs, d.get("pdfId"))
-        if pdfp:
-            nom = "Avomarks – " + d.get("titre", "Document") + " – " + d.get("sousTitre", "")
-            docs.append({"titre": d.get("titre", "Document"), "sousTitre": d.get("sousTitre", ""),
-                         "pdf": pdf_titled(pdfp, nom), "fichier": nom + ".pdf"})
+        if not pdfp or not d.get("mois"):
+            continue
+        mois_txt = MOIS_FR[int(d["mois"][5:7]) - 1].capitalize() + " " + d["mois"][:4]
+        if d.get("type") == "calendrier":
+            titre = "Calendrier éditorial"
+        else:
+            titre = d.get("titre", "Document")
+        nom = "Avomarks – " + titre + " – " + mois_txt
+        docs.append({"titre": titre, "sousTitre": mois_txt, "pdf": pdf_titled(pdfp, nom), "fichier": nom + ".pdf"})
 
     return {"client": "Avomarks", "mois": month, "maj": now.isoformat(timespec="minutes"),
             "compteur": counts, "semaines": semaines, "volume": volume, "prochaines": prochaines[:8],
