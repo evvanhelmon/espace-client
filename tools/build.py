@@ -126,7 +126,7 @@ def build(export, blobs, now):
             dates = sorted([c["date"] for c in reste if c.get("date")])
             lien = next((c.get("lien") for c in cs if c.get("lien")), "") if st == "publie" else ""
             items.append({"titre": it["titre"], "format": it.get("format", ""), "statut": st, "decale": info,
-                          "date": dates[0] if dates else None, "bonus": bool(it.get("bonus")), "lien": lien,
+                          "date": (dates[0] if dates else None) if (not cal.get("parSemaine") or st == "publie" or it.get("dateFixe")) else None, "bonus": bool(it.get("bonus")), "lien": lien,
                           "remplace": it.get("remplace", "")})
             if not it.get("bonus"):
                 counts[st] += 1
@@ -156,9 +156,10 @@ def build(export, blobs, now):
     today = now.date().isoformat()
     horizon = (now.date() + datetime.timedelta(days=10)).isoformat()
     prochaines = []
+    fixes = {i for w in (cal or {}).get("semaines", []) for it in w.get("items", []) if it.get("dateFixe") for i in it.get("ids", [])}
     for c in sorted(contenus.values(), key=lambda c: (c.get("date") or "9999") + (c.get("heure") or "99")):
         d = c.get("date") or ""
-        if today <= d <= horizon and c["_eff"] != "publie":
+        if today <= d <= horizon and c["_eff"] != "publie" and (not (cal or {}).get("parSemaine") or c["_id"] in fixes):
             p = blob_path(blobs, c.get("apercuId"))
             prochaines.append({"titre": c.get("titre", ""), "format": FLABEL.get(c.get("format"), ""), "date": d,
                                "heure": c.get("heure") or "", "statut": "programme" if c["_eff"] == "programme" else "preparation",
