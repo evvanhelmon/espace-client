@@ -114,6 +114,8 @@ def build(export, blobs, now):
         for it in w.get("items", []):
             cs = [contenus[i] for i in it.get("ids", []) if i in contenus]
             dec = next((c.get("decale") for c in cs if c.get("decale") and c["_eff"] != "publie"), None)
+            if cal.get("parSemaine"):
+                dec = None  # calendrier par semaine : rien n'est daté, donc rien n'est décalé
             if cs and all(c["_eff"] == "publie" for c in cs):
                 st, info = "publie", None
             elif dec:
