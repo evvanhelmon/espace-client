@@ -128,7 +128,7 @@ def build(export, blobs, now):
             dates = sorted([c["date"] for c in reste if c.get("date")])
             lien = next((c.get("lien") for c in cs if c.get("lien")), "") if st == "publie" else ""
             items.append({"titre": it["titre"], "format": it.get("format", ""), "statut": st, "decale": info,
-                          "date": (dates[0] if dates else None) if (not cal.get("parSemaine") or st == "publie" or it.get("dateFixe")) else None, "bonus": bool(it.get("bonus")), "lien": lien,
+                          "date": (dates[0] if dates else None) if (not cal.get("parSemaine") or it.get("dateFixe")) else None, "bonus": bool(it.get("bonus")), "lien": lien,
                           "remplace": it.get("remplace", "")})
             if not it.get("bonus"):
                 counts[st] += 1
@@ -143,7 +143,7 @@ def build(export, blobs, now):
         if sem is None or (c.get("date") or "") < month + "-01":
             continue
         sem["items"].append({"titre": c.get("titre", ""), "format": FLABEL.get(c.get("format"), c.get("format", "")), "statut": "publie",
-                             "decale": None, "date": c.get("date"), "bonus": True, "lien": c.get("lien", "")})
+                             "decale": None, "date": None if cal.get("parSemaine") else c.get("date"), "bonus": True, "lien": c.get("lien", "")})
 
     counts["bonus"] = sum(1 for w in semaines for it in w["items"] if it.get("bonus") and it["statut"] == "publie")
 
